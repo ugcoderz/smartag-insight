@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 .output
+.vercel
 .vinxi
 .tanstack/**
 .nitro
@@ -39,5 +40,5 @@ backend/__pycache__/
 *.pyc
 .venv/
 
-# Vercel
-.vercel
+.env.vercel
+.env.vercel.*

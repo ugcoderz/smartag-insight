@@ -1,6 +1,8 @@
 from pathlib import Path
+from typing import Annotated
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
@@ -17,7 +19,7 @@ class Settings(BaseSettings):
     default_commodity: str = "Wheat"
     default_state: str = "Kerala"
     forecast_horizon_days: int = 7
-    cors_origins: list[str] = [
+    cors_origins: Annotated[list[str], NoDecode] = [
         "http://localhost:3000",
         "http://localhost:5173",
         "http://localhost:5174",
@@ -26,6 +28,14 @@ class Settings(BaseSettings):
         "http://127.0.0.1:5173",
         "http://127.0.0.1:8080",
     ]
+    # Override in production via env, e.g. CORS_ORIGINS=https://your-app.vercel.app
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
 
     prices_file: str = "agmarknet_india_historical_prices_2024_2025.csv"
     production_file: str = "India Agriculture Crop Production.csv"

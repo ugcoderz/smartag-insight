@@ -1,0 +1,17 @@
+# Render Blueprint — https://dashboard.render.com/blueprints
+# Connect repo: https://github.com/madhesh935/smartag-insight → Deploy Blueprint
+services:
+  - type: web
+    name: smartag-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://smartag-insight.vercel.app,https://smartag-insight-git-main-madhesh935s-projects.vercel.app
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash

@@ -58,6 +58,65 @@ smartag-insight/
 ├── datasets/               # CSV sources (required for backend)
 └── package.json
 ```
+**AI-powered mandi intelligence for Indian agriculture.**
+
+SmartAg Ops helps farmers, FPOs, and agri operations teams decide **where**, **when**, and **at what price** to sell. The platform combines live Agmarknet APMC data, machine-learning price forecasts, risk monitoring, and a conversational AI advisor in one operations console.
+
+---
+
+## What it does
+
+| Module | Description |
+|--------|-------------|
+| **Landing** | Public marketing page with platform overview |
+| **Dashboard** | KPIs, AI sell/hold recommendation, forecast chart, top mandis |
+| **Market Intel** | Ranked mandi leaderboard and interactive map |
+| **Price Forecast** | 7-day ML forecasts with confidence bands and price insights |
+| **Risk Center** | Volatility, weather, arrival, and transport risk indices |
+| **AI Advisor** | Chat grounded in live market data (Gemini) |
+| **Reports** | Live summaries and downloadable PDF exports |
+| **Settings** | Profile, notifications, theme, language, data preferences |
+
+---
+
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  Frontend (React + TanStack Start/Router)                     │
+│  Landing · Auth · Dashboard · Market · Forecast · Risk …    │
+└──────────────────────────┬──────────────────────────────────┘
+                           │  REST /api
+┌──────────────────────────▼──────────────────────────────────┐
+│  Backend (FastAPI + scikit-learn)                           │
+│  Data store · Forecast engine · Decision engine · Risk · AI  │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│  Datasets (CSV)                                             │
+│  APMC prices · Crop production · Daily weather               │
+└─────────────────────────────────────────────────────────────┘
+```
+
+- **Frontend:** React 19, TanStack Router/Start, Tailwind CSS 4, Recharts, Leaflet
+- **Backend:** FastAPI, pandas, scikit-learn (Gradient Boosting), ReportLab (PDFs)
+- **AI:** Google Gemini for the advisor chat (optional `GEMINI_API_KEY`)
+
+---
+
+## Datasets
+
+Place these files in the [`datasets/`](datasets/) folder:
+
+| File | ~Size | Purpose |
+|------|-------|---------|
+| `agmarknet_india_historical_prices_2024_2025.csv` | 1.1M rows | APMC modal prices by mandi, state, commodity |
+| `India Agriculture Crop Production.csv` | 345K rows | State-wise crop production |
+| `india_2000_2024_daily_weather.csv` | 91K rows | Daily weather for risk modelling |
+
+The backend caches parsed data as Parquet in `backend/.cache/` on first run (~30–60 seconds), then loads quickly on later starts.
+
+**Commodities:** 23 crops with live APMC coverage (e.g. Wheat, Mustard, Soyabean, Maize, Brinjal, Green Chilli, Cabbage, and others).
 
 ---
 
@@ -193,4 +252,15 @@ Deploy the `backend/` FastAPI app to any Python host (Render, Railway, Fly.io, e
 
 ## License
 
-Private / internal use unless otherwise specified.
+Private / academic use. See repository owner for licensing terms.
+
+---
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Run `npm run lint` and test locally with backend + frontend running
+4. Open a pull request
+
+For backend-specific details, see [`backend/README.md`](backend/README.md).

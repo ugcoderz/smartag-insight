@@ -1,114 +1,276 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Sparkles, Send, User } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import {
+  Sparkles, Send, User, TrendingUp, ShieldAlert,
+  Clock, Database,
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { AppShell } from "@/components/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { useAdvisor, useCommodities } from "@/lib/api/hooks";
 
 export const Route = createFileRoute("/advisor")({
   head: () => ({ meta: [{ title: "AI Advisor · SmartAg" }] }),
   component: AdvisorPage,
 });
 
-type Msg = { role: "user" | "ai"; text: string };
+type Msg = {
+  role: "user" | "ai";
+  text: string;
+  confidence?: number;
+  commodity?: string | null;
+};
 
-const SEED: Msg[] = [
-  { role: "user", text: "Where should I sell my onion?" },
-  {
-    role: "ai",
-    text:
-      "**Recommended market:** Chennai Koyambedu\n\n**Expected price:** ₹2,800/quintal · **Confidence:** 91%\n\n**Why this market right now:**\n\n- Demand index increased 14% w/w\n- Competitor arrivals are 22% below 4-week avg\n- Weather stable across the Madurai → Chennai corridor\n- Spot buyers reporting tightness on Grade A bulbs\n\n**Suggested action:** Move 60% inventory by Day +1, hold remainder for Day +3 price peak.",
-  },
+const WELCOME: Msg = {
+  role: "ai",
+  text: `**Welcome to SmartAg AI Advisor**
+
+This chat turns **live APMC mandi data** into selling decisions — prices, 7-day forecasts, mandi rankings, and risk.
+
+**How to use it**
+1. Type your question below, or pick a **Suggested query** on the right.
+2. **Name your crop** in the message (e.g. *Wheat*, *Brinjal*, *Garlic*) — context updates automatically.
+3. Review the reply — prices in **₹/quintal**, recommended mandi, sell/hold timing, and risk notes.
+
+**What you can ask**
+- Where should I sell? Which mandi pays best?
+- What is the price forecast for the next week?
+- Should I sell now or wait a few days?
+- What are the main risks right now?
+
+Answers use current dataset records and ML engines — not generic crop advice.`,
+};
+
+const SUGGESTED_PROMPTS = [
+  "Where should I sell my brinjal crop?",
+  "Compare top mandis for Wheat",
+  "What's the 7-day price forecast for Garlic?",
+  "Should I sell Mustard now or wait 3 days?",
+  "What are the biggest risks for Maize right now?",
 ];
 
-const PROMPTS = ["Predict next week price", "Compare markets", "Should I wait?", "What risks exist?"];
-
 function AdvisorPage() {
-  const [messages, setMessages] = useState<Msg[]>(SEED);
+  const [messages, setMessages] = useState<Msg[]>([WELCOME]);
   const [input, setInput] = useState("");
-  const [pending, setPending] = useState(false);
+  const [commodity, setCommodity] = useState("Wheat");
+  const advisor = useAdvisor();
+  const { data: commodities } = useCommodities();
+  const scrollRef = useRef<HTMLDivElement>(null);
 
-  const send = (text: string) => {
-    if (!text.trim()) return;
+  const cropList = commodities ?? [];
+
+  useEffect(() => {
+    if (commodities?.length) {
+      setCommodity((prev) =>
+        commodities.some((c) => c.name === prev) ? prev : commodities[0].name,
+      );
+    }
+  }, [commodities]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, advisor.isPending]);
+
+  const send = async (text: string) => {
+    if (!text.trim() || advisor.isPending) return;
     setMessages((m) => [...m, { role: "user", text }]);
     setInput("");
-    setPending(true);
-    setTimeout(() => {
+    try {
+      const result = await advisor.mutateAsync({ message: text, commodity });
+      if (result.commodity) {
+        setCommodity(result.commodity);
+      }
       setMessages((m) => [
         ...m,
         {
           role: "ai",
-          text:
-            "Based on the latest mandi feeds, **Chennai Koyambedu** remains your strongest exit with an expected ₹2,580–₹2,650/q over the next 5 days.\n\n- AI confidence: **87%**\n- Risk level: **Low**\n- Best action: split-sell 70/30 across today and Day +3.",
+          text: result.reply,
+          confidence: result.confidence,
+          commodity: result.commodity,
         },
       ]);
-      setPending(false);
-    }, 900);
+    } catch {
+      setMessages((m) => [
+        ...m,
+        {
+          role: "ai",
+          text: "Backend unavailable. Start the API with `npm run backend` and ensure datasets are in `/datasets`.",
+        },
+      ]);
+    }
   };
 
   return (
-    <AppShell title="SmartAg AI Advisor" subtitle="Ask anything about markets, crops, prices and risk.">
-      <div className="grid gap-6 xl:grid-cols-[1fr_280px]">
-        <div className="flex h-[70vh] flex-col rounded-xl border border-border bg-card shadow-elevated">
-          <div className="flex items-center gap-2 border-b border-border px-5 py-3">
-            <div className="grid h-7 w-7 place-items-center rounded-md gradient-ai text-white"><Sparkles className="h-3.5 w-3.5" /></div>
-            <div className="text-sm font-semibold">SmartAg Advisor</div>
-            <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" /> Online
-            </span>
+    <AppShell
+      title="AI Advisor"
+      subtitle="Gemini + live APMC intelligence — prices, forecasts, mandi rankings, and risk"
+    >
+      <div className="grid min-h-[calc(100vh-15rem)] gap-4 xl:grid-cols-[1fr_280px] xl:items-stretch">
+
+        {/* ── Chat panel ──────────────────────────────────────── */}
+        <div className="flex h-full min-h-[520px] flex-col overflow-hidden rounded-lg border border-border bg-card shadow-elevated">
+
+          <div className="flex shrink-0 items-center gap-3 border-b border-border bg-muted/30 px-5 py-3">
+            <div className="grid h-7 w-7 place-items-center rounded-md gradient-ai text-white">
+              <Sparkles className="h-3.5 w-3.5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-[13px] font-semibold">SmartAg AI Advisor</div>
+              <div className="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[oklch(0.518_0.174_158)] animate-pulse" />
+                  Online · Gemini + ML engines
+                </span>
+                {commodity && (
+                  <Badge variant="outline" className="h-4 px-1.5 text-[9px] font-bold border-[oklch(0.29_0.088_158)]/30 text-[oklch(0.29_0.088_158)]">
+                    {commodity}
+                  </Badge>
+                )}
+              </div>
+            </div>
           </div>
 
-          <div className="flex-1 space-y-5 overflow-y-auto px-5 py-5">
-            {messages.map((m, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={`flex gap-3 ${m.role === "user" ? "justify-end" : ""}`}>
-                {m.role === "ai" && <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md gradient-ai text-white"><Sparkles className="h-3.5 w-3.5" /></div>}
-                <div className={m.role === "user"
-                  ? "max-w-[75%] rounded-2xl rounded-tr-sm bg-primary px-4 py-2.5 text-sm text-primary-foreground"
-                  : "max-w-[80%] text-sm leading-relaxed text-foreground prose prose-sm prose-headings:font-semibold prose-p:my-1 prose-ul:my-1"}>
-                  {m.role === "user" ? m.text : <ReactMarkdown>{m.text}</ReactMarkdown>}
+          <div ref={scrollRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+            <AnimatePresence initial={false}>
+              {messages.map((m, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className={`flex gap-3 ${m.role === "user" ? "justify-end" : ""}`}
+                >
+                  {m.role === "ai" && (
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md gradient-ai text-white mt-0.5">
+                      <Sparkles className="h-3 w-3" />
+                    </div>
+                  )}
+                  {m.role === "user" ? (
+                    <div className="max-w-[75%] rounded-2xl rounded-tr-sm bg-[oklch(0.29_0.088_158)] px-4 py-2.5 text-[13px] text-white leading-relaxed">
+                      {m.text}
+                    </div>
+                  ) : (
+                    <div className="max-w-[82%] rounded-2xl rounded-tl-sm border border-border bg-muted/30 px-4 py-3">
+                      <div className="text-[13px] leading-relaxed text-foreground prose prose-sm max-w-none prose-headings:font-semibold prose-headings:text-foreground prose-p:my-1 prose-ul:my-1 prose-li:my-0.5 prose-table:text-[12px] prose-th:font-bold prose-td:py-1">
+                        <ReactMarkdown>{m.text}</ReactMarkdown>
+                      </div>
+                      {(m.confidence != null || m.commodity) && (
+                        <div className="mt-2 flex flex-wrap gap-1.5 border-t border-border/60 pt-2">
+                          {m.commodity && (
+                            <span className="text-[10px] font-semibold text-muted-foreground">
+                              Context: {m.commodity}
+                            </span>
+                          )}
+                          {m.confidence != null && (
+                            <span className="text-[10px] font-semibold text-[oklch(0.29_0.088_158)]">
+                              {m.confidence}% confidence
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  {m.role === "user" && (
+                    <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-border bg-muted text-muted-foreground mt-0.5">
+                      <User className="h-3 w-3" />
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+
+            {advisor.isPending && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2 pl-10">
+                <div className="flex gap-1">
+                  {[0, 120, 240].map((delay) => (
+                    <span
+                      key={delay}
+                      className="h-1.5 w-1.5 animate-bounce rounded-full bg-[oklch(0.29_0.088_158)]"
+                      style={{ animationDelay: `${delay}ms` }}
+                    />
+                  ))}
                 </div>
-                {m.role === "user" && <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-muted"><User className="h-3.5 w-3.5" /></div>}
+                <span className="text-[11px] text-muted-foreground">Analysing live mandi data…</span>
               </motion.div>
-            ))}
-            {pending && (
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:120ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:240ms]" />
-                Thinking…
-              </div>
             )}
           </div>
 
-          <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2 border-t border-border p-3">
-            <Input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about prices, markets, risks…" />
-            <Button type="submit" className="gradient-ai text-white" disabled={pending}>
-              <Send className="h-4 w-4" />
+          <form
+            onSubmit={(e) => { e.preventDefault(); send(input); }}
+            className="flex shrink-0 gap-2 border-t border-border bg-card p-3"
+          >
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about prices, mandis, forecasts, or risk…"
+              disabled={advisor.isPending}
+              className="h-9 text-[13px] bg-muted/40 border-transparent"
+            />
+            <Button
+              type="submit"
+              disabled={advisor.isPending || !input.trim()}
+              className="h-9 w-9 shrink-0 p-0 gradient-ai text-white"
+            >
+              <Send className="h-3.5 w-3.5" />
             </Button>
           </form>
         </div>
 
-        <div className="space-y-4">
-          <div className="rounded-xl border border-border bg-card p-4 shadow-elevated">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Suggested prompts</div>
-            <div className="mt-3 flex flex-col gap-2">
-              {PROMPTS.map((p) => (
-                <button key={p} onClick={() => send(p)} className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-left text-sm hover:bg-muted">
+        {/* ── Right panel ─────────────────────────────────────── */}
+        <div className="flex h-full min-h-[520px] flex-col gap-3">
+
+          {/* Suggested prompts */}
+          <div className="shrink-0 rounded-lg border border-border bg-card shadow-card">
+            <div className="border-b border-border px-4 py-3">
+              <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                Suggested queries
+              </div>
+            </div>
+            <div className="p-3 space-y-1.5">
+              {SUGGESTED_PROMPTS.map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => send(p)}
+                  disabled={advisor.isPending}
+                  className="w-full rounded-md border border-border bg-muted/30 px-3 py-2 text-left text-[12px] font-medium text-foreground transition-colors hover:bg-muted hover:border-border/80 disabled:opacity-50"
+                >
                   {p}
                 </button>
               ))}
             </div>
           </div>
-          <div className="rounded-xl border border-border bg-card p-4 shadow-elevated">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Context</div>
-            <ul className="mt-2 space-y-1.5 text-sm text-muted-foreground">
-              <li>Crop: <span className="text-foreground">Tomato</span></li>
-              <li>Region: <span className="text-foreground">Madurai</span></li>
-              <li>Inventory: <span className="text-foreground">20 t</span></li>
-              <li>Window: <span className="text-foreground">7 days</span></li>
-            </ul>
+
+          <div className="mt-auto space-y-3">
+          {/* Data sources */}
+          <div className="shrink-0 rounded-lg border border-border bg-card shadow-card">
+            <div className="border-b border-border px-4 py-3">
+              <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
+                Data sources
+              </div>
+            </div>
+            <div className="space-y-2.5 p-4">
+              {[
+                { icon: Database, label: "APMC price records", value: cropList.length ? `${cropList.length} crops` : "Live dataset" },
+                { icon: TrendingUp, label: "Forecast engine", value: "GradientBoosting" },
+                { icon: ShieldAlert, label: "Risk indices", value: "Vol · Weather · Transport" },
+                { icon: Clock, label: "Horizon", value: "7-day outlook" },
+              ].map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex items-center gap-2.5 text-[12px]">
+                  <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  <span className="flex-1 text-muted-foreground">{label}</span>
+                  <span className="font-semibold text-right">{value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <p className="shrink-0 px-1 text-[10px] leading-relaxed text-muted-foreground/70">
+            Recommendations use live APMC data and probabilistic models. Validate against local mandi conditions before acting.
+          </p>
           </div>
         </div>
       </div>

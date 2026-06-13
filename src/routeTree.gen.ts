@@ -9,29 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SupplyChainRouteImport } from './routes/supply-chain'
-import { Route as SimulatorRouteImport } from './routes/simulator'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RiskRouteImport } from './routes/risk'
 import { Route as ReportsRouteImport } from './routes/reports'
-import { Route as PipelineRouteImport } from './routes/pipeline'
 import { Route as MarketRouteImport } from './routes/market'
 import { Route as ForecastRouteImport } from './routes/forecast'
-import { Route as CropsRouteImport } from './routes/crops'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdvisorRouteImport } from './routes/advisor'
 import { Route as IndexRouteImport } from './routes/index'
 
-const SupplyChainRoute = SupplyChainRouteImport.update({
-  id: '/supply-chain',
-  path: '/supply-chain',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SimulatorRoute = SimulatorRouteImport.update({
-  id: '/simulator',
-  path: '/simulator',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -47,11 +34,6 @@ const ReportsRoute = ReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PipelineRoute = PipelineRouteImport.update({
-  id: '/pipeline',
-  path: '/pipeline',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MarketRoute = MarketRouteImport.update({
   id: '/market',
   path: '/market',
@@ -62,9 +44,9 @@ const ForecastRoute = ForecastRouteImport.update({
   path: '/forecast',
   getParentRoute: () => rootRouteImport,
 } as any)
-const CropsRoute = CropsRouteImport.update({
-  id: '/crops',
-  path: '/crops',
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -87,44 +69,35 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/advisor': typeof AdvisorRoute
   '/auth': typeof AuthRoute
-  '/crops': typeof CropsRoute
+  '/dashboard': typeof DashboardRoute
   '/forecast': typeof ForecastRoute
   '/market': typeof MarketRoute
-  '/pipeline': typeof PipelineRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
-  '/simulator': typeof SimulatorRoute
-  '/supply-chain': typeof SupplyChainRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/advisor': typeof AdvisorRoute
   '/auth': typeof AuthRoute
-  '/crops': typeof CropsRoute
+  '/dashboard': typeof DashboardRoute
   '/forecast': typeof ForecastRoute
   '/market': typeof MarketRoute
-  '/pipeline': typeof PipelineRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
-  '/simulator': typeof SimulatorRoute
-  '/supply-chain': typeof SupplyChainRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/advisor': typeof AdvisorRoute
   '/auth': typeof AuthRoute
-  '/crops': typeof CropsRoute
+  '/dashboard': typeof DashboardRoute
   '/forecast': typeof ForecastRoute
   '/market': typeof MarketRoute
-  '/pipeline': typeof PipelineRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
   '/settings': typeof SettingsRoute
-  '/simulator': typeof SimulatorRoute
-  '/supply-chain': typeof SupplyChainRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -132,76 +105,50 @@ export interface FileRouteTypes {
     | '/'
     | '/advisor'
     | '/auth'
-    | '/crops'
+    | '/dashboard'
     | '/forecast'
     | '/market'
-    | '/pipeline'
     | '/reports'
     | '/risk'
     | '/settings'
-    | '/simulator'
-    | '/supply-chain'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/advisor'
     | '/auth'
-    | '/crops'
+    | '/dashboard'
     | '/forecast'
     | '/market'
-    | '/pipeline'
     | '/reports'
     | '/risk'
     | '/settings'
-    | '/simulator'
-    | '/supply-chain'
   id:
     | '__root__'
     | '/'
     | '/advisor'
     | '/auth'
-    | '/crops'
+    | '/dashboard'
     | '/forecast'
     | '/market'
-    | '/pipeline'
     | '/reports'
     | '/risk'
     | '/settings'
-    | '/simulator'
-    | '/supply-chain'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdvisorRoute: typeof AdvisorRoute
   AuthRoute: typeof AuthRoute
-  CropsRoute: typeof CropsRoute
+  DashboardRoute: typeof DashboardRoute
   ForecastRoute: typeof ForecastRoute
   MarketRoute: typeof MarketRoute
-  PipelineRoute: typeof PipelineRoute
   ReportsRoute: typeof ReportsRoute
   RiskRoute: typeof RiskRoute
   SettingsRoute: typeof SettingsRoute
-  SimulatorRoute: typeof SimulatorRoute
-  SupplyChainRoute: typeof SupplyChainRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/supply-chain': {
-      id: '/supply-chain'
-      path: '/supply-chain'
-      fullPath: '/supply-chain'
-      preLoaderRoute: typeof SupplyChainRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/simulator': {
-      id: '/simulator'
-      path: '/simulator'
-      fullPath: '/simulator'
-      preLoaderRoute: typeof SimulatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -223,13 +170,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pipeline': {
-      id: '/pipeline'
-      path: '/pipeline'
-      fullPath: '/pipeline'
-      preLoaderRoute: typeof PipelineRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/market': {
       id: '/market'
       path: '/market'
@@ -244,11 +184,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ForecastRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/crops': {
-      id: '/crops'
-      path: '/crops'
-      fullPath: '/crops'
-      preLoaderRoute: typeof CropsRouteImport
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -279,16 +219,23 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdvisorRoute: AdvisorRoute,
   AuthRoute: AuthRoute,
-  CropsRoute: CropsRoute,
+  DashboardRoute: DashboardRoute,
   ForecastRoute: ForecastRoute,
   MarketRoute: MarketRoute,
-  PipelineRoute: PipelineRoute,
   ReportsRoute: ReportsRoute,
   RiskRoute: RiskRoute,
   SettingsRoute: SettingsRoute,
-  SimulatorRoute: SimulatorRoute,
-  SupplyChainRoute: SupplyChainRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

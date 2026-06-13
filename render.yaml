@@ -5,7 +5,7 @@ services:
     name: smartag-api
     runtime: docker
     dockerfilePath: ./Dockerfile
-    plan: free
+    plan: standard
     region: singapore
     healthCheckPath: /api/health
     envVars:

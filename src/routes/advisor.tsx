@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useAdvisor, useCommodities } from "@/lib/api/hooks";
+import { usePortal } from "@/lib/portal";
+import { usePageShell } from "@/lib/use-page-shell";
+import { GovContextStrip } from "@/components/gov/gov-context-strip";
 
 export const Route = createFileRoute("/advisor")({
   head: () => ({ meta: [{ title: "AI Advisor · SmartAg" }] }),
@@ -44,7 +47,30 @@ This chat turns **live APMC mandi data** into selling decisions — prices, 7-da
 Answers use current dataset records and ML engines — not generic crop advice.`,
 };
 
-const SUGGESTED_PROMPTS = [
+const GOV_WELCOME: Msg = {
+  role: "ai",
+  text: `**Policy AI Advisor — Government Mode**
+
+Ask questions about **regional market conditions**, procurement timing, buffer stock, MSP interventions, and supply redirection across monitored mandis.
+
+**Example queries**
+- Which districts need onion supply intervention this week?
+- Where should tomato procurement be redirected from Salem?
+- Summarize price risk for Wheat across Tamil Nadu mandis.
+- What markets show arrival surges above 40%?
+
+Responses are grounded in live Agmarknet data and ML engines.`,
+};
+
+const SUGGESTED_PROMPTS_GOV = [
+  "Which districts need supply intervention for onion?",
+  "Summarize regional risk for Wheat this week",
+  "Where should tomato arrivals be redirected?",
+  "Compare top 5 mandis by demand index for Maize",
+  "Draft talking points for weekly market review",
+];
+
+const SUGGESTED_PROMPTS_FARMER = [
   "Where should I sell my brinjal crop?",
   "Compare top mandis for Wheat",
   "What's the 7-day price forecast for Garlic?",
@@ -53,7 +79,12 @@ const SUGGESTED_PROMPTS = [
 ];
 
 function AdvisorPage() {
-  const [messages, setMessages] = useState<Msg[]>([WELCOME]);
+  const shell = usePageShell({
+    title: "AI Advisor",
+    subtitle: "Gemini + live APMC intelligence — prices, forecasts, mandi rankings, and risk",
+  });
+  const { isGovPortal } = usePortal();
+  const [messages, setMessages] = useState<Msg[]>([isGovPortal ? GOV_WELCOME : WELCOME]);
   const [input, setInput] = useState("");
   const [commodity, setCommodity] = useState("Wheat");
   const advisor = useAdvisor();
@@ -61,6 +92,10 @@ function AdvisorPage() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const cropList = commodities ?? [];
+
+  useEffect(() => {
+    setMessages([isGovPortal ? GOV_WELCOME : WELCOME]);
+  }, [isGovPortal]);
 
   useEffect(() => {
     if (commodities?.length) {
@@ -104,10 +139,8 @@ function AdvisorPage() {
   };
 
   return (
-    <AppShell
-      title="AI Advisor"
-      subtitle="Gemini + live APMC intelligence — prices, forecasts, mandi rankings, and risk"
-    >
+    <AppShell title={shell.title} subtitle={shell.subtitle}>
+      {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
       <div className="grid min-h-[calc(100vh-15rem)] gap-4 xl:grid-cols-[1fr_280px] xl:items-stretch">
 
         {/* ── Chat panel ──────────────────────────────────────── */}
@@ -230,7 +263,7 @@ function AdvisorPage() {
               </div>
             </div>
             <div className="p-3 space-y-1.5">
-              {SUGGESTED_PROMPTS.map((p) => (
+              {(isGovPortal ? SUGGESTED_PROMPTS_GOV : SUGGESTED_PROMPTS_FARMER).map((p) => (
                 <button
                   key={p}
                   type="button"

@@ -16,6 +16,8 @@ import {
   useReports, useCommodities, useDashboard, useRisk, useDataQuality, useHealth,
 } from "@/lib/api/hooks";
 import { api } from "@/lib/api/client";
+import { usePageShell } from "@/lib/use-page-shell";
+import { GovContextStrip } from "@/components/gov/gov-context-strip";
 
 export const Route = createFileRoute("/reports")({
   head: () => ({ meta: [{ title: "Reports · SmartAg" }] }),
@@ -27,6 +29,10 @@ function fmt(n: number) {
 }
 
 function ReportsPage() {
+  const shell = usePageShell({
+    title: "Reports",
+    subtitle: "Audit-ready exports, dataset analytics, and live intelligence summaries from APMC records.",
+  });
   const { data: reports, isLoading: reportsLoading } = useReports();
   const { data: commodities } = useCommodities();
   const { data: health } = useHealth();
@@ -73,8 +79,8 @@ function ReportsPage() {
 
   return (
     <AppShell
-      title="Reports"
-      subtitle="Audit-ready exports, dataset analytics, and live intelligence summaries from APMC records."
+      title={shell.title}
+      subtitle={shell.subtitle}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Badge
@@ -99,6 +105,7 @@ function ReportsPage() {
         </div>
       }
     >
+      {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
       {/* ── Summary strip ───────────────────────────────────── */}
       {downloadError && (
         <div className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-muted-foreground">

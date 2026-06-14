@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { CropMarketBar, type CropMarketSelection } from "@/components/crop-market-bar";
 import { useForecast } from "@/lib/api/hooks";
 import type { ForecastData } from "@/lib/api/client";
+import { usePageShell } from "@/lib/use-page-shell";
+import { GovContextStrip } from "@/components/gov/gov-context-strip";
 
 export const Route = createFileRoute("/forecast")({
   head: () => ({ meta: [{ title: "Price Forecast · SmartAg" }] }),
@@ -78,6 +80,10 @@ function futureFrom(data: ForecastData) {
 }
 
 function ForecastPage() {
+  const shell = usePageShell({
+    title: "Price Forecast",
+    subtitle: "Live APMC price forecasting from mandi history",
+  });
   const [selection, setSelection] = useState<CropMarketSelection | null>(null);
   const { data, isLoading, isFetching, error } = useForecast(
     selection?.commodity ?? "",
@@ -87,7 +93,8 @@ function ForecastPage() {
 
   if (!selection) {
     return (
-      <AppShell title="Price Forecast" subtitle="Live APMC price forecasting from mandi history">
+      <AppShell title={shell.title} subtitle={shell.subtitle}>
+        {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
         <CropMarketBar value={selection} onChange={setSelection} />
         <div className="h-80 animate-pulse rounded-lg bg-muted" />
       </AppShell>
@@ -96,7 +103,8 @@ function ForecastPage() {
 
   if (isLoading && !data) {
     return (
-      <AppShell title="Price Forecast" subtitle="Running ML forecast on live mandi data…">
+      <AppShell title={shell.title} subtitle="Running ML forecast on live mandi data…">
+        {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
         <CropMarketBar value={selection} onChange={setSelection} />
         <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-[13px] text-muted-foreground">
           Training on {selection.commodity} at {selection.market}, {selection.state}. This may take 15–30 seconds.
@@ -108,7 +116,8 @@ function ForecastPage() {
 
   if (error || !data) {
     return (
-      <AppShell title="Price Forecast" subtitle="Could not load forecast">
+      <AppShell title={shell.title} subtitle="Could not load forecast">
+        {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
         <CropMarketBar value={selection} onChange={setSelection} />
         <div className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
@@ -130,9 +139,14 @@ function ForecastPage() {
 
   return (
     <AppShell
-      title="Price Forecast"
-      subtitle={`${data.commodity} · ${data.market}, ${data.state} · 7-day mandi price outlook`}
+      title={shell.title}
+      subtitle={
+        shell.isGovPortal
+          ? `${data.commodity} · ${data.market}, ${data.state} · regional price outlook`
+          : `${data.commodity} · ${data.market}, ${data.state} · 7-day mandi price outlook`
+      }
     >
+      {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
       <CropMarketBar value={selection} onChange={setSelection} />
 
       {/* ── Summary strip ──────────────────────────────────── */}

@@ -8,6 +8,8 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { useDashboard } from "@/lib/api/hooks";
 import { useI18n, LANGUAGES, type Locale } from "@/lib/i18n";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { usePortal } from "@/lib/portal";
+import { signOut } from "@/lib/auth";
 
 const FALLBACK_TICKERS = [
   { label: "WHEAT",   price: "₹2,450", delta: "+1.2%", up: true },
@@ -129,6 +131,7 @@ export function AppShell({
 }) {
   const { data } = useDashboard("Wheat");
   const { t } = useI18n();
+  const { isGovPortal } = usePortal();
   const tickers = data?.tickers?.length ? data.tickers : FALLBACK_TICKERS;
 
   return (
@@ -190,9 +193,18 @@ export function AppShell({
                 <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[oklch(0.710_0.158_68)]" />
               </button>
 
-              {/* Avatar */}
-              <div className="grid h-7 w-7 place-items-center rounded-full gradient-ai text-[10px] font-bold text-white shadow-glow-green">
-                RK
+              {/* Avatar + sign out */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => signOut(isGovPortal ? "gov" : "farmer")}
+                  className="hidden h-8 items-center gap-1.5 rounded-lg border border-border px-2.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:border-destructive/30 hover:bg-destructive/10 hover:text-destructive sm:inline-flex"
+                >
+                  Sign out
+                </button>
+                <div className="grid h-7 w-7 place-items-center rounded-full gradient-ai text-[10px] font-bold text-white shadow-glow-green">
+                  {isGovPortal ? "SR" : "RK"}
+                </div>
               </div>
             </div>
           </header>

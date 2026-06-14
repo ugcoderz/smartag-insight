@@ -13,6 +13,9 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RiskRouteImport } from './routes/risk'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as MarketRouteImport } from './routes/market'
+import { Route as GovernmentRouteImport } from './routes/government'
+import { Route as GovSettingsRouteImport } from './routes/gov-settings'
+import { Route as GovAuthRouteImport } from './routes/gov-auth'
 import { Route as ForecastRouteImport } from './routes/forecast'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -37,6 +40,21 @@ const ReportsRoute = ReportsRouteImport.update({
 const MarketRoute = MarketRouteImport.update({
   id: '/market',
   path: '/market',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GovernmentRoute = GovernmentRouteImport.update({
+  id: '/government',
+  path: '/government',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GovSettingsRoute = GovSettingsRouteImport.update({
+  id: '/gov-settings',
+  path: '/gov-settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GovAuthRoute = GovAuthRouteImport.update({
+  id: '/gov-auth',
+  path: '/gov-auth',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForecastRoute = ForecastRouteImport.update({
@@ -71,6 +89,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/forecast': typeof ForecastRoute
+  '/gov-auth': typeof GovAuthRoute
+  '/gov-settings': typeof GovSettingsRoute
+  '/government': typeof GovernmentRoute
   '/market': typeof MarketRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
@@ -82,6 +103,9 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/forecast': typeof ForecastRoute
+  '/gov-auth': typeof GovAuthRoute
+  '/gov-settings': typeof GovSettingsRoute
+  '/government': typeof GovernmentRoute
   '/market': typeof MarketRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
@@ -94,6 +118,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/forecast': typeof ForecastRoute
+  '/gov-auth': typeof GovAuthRoute
+  '/gov-settings': typeof GovSettingsRoute
+  '/government': typeof GovernmentRoute
   '/market': typeof MarketRoute
   '/reports': typeof ReportsRoute
   '/risk': typeof RiskRoute
@@ -107,6 +134,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/forecast'
+    | '/gov-auth'
+    | '/gov-settings'
+    | '/government'
     | '/market'
     | '/reports'
     | '/risk'
@@ -118,6 +148,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/forecast'
+    | '/gov-auth'
+    | '/gov-settings'
+    | '/government'
     | '/market'
     | '/reports'
     | '/risk'
@@ -129,6 +162,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/forecast'
+    | '/gov-auth'
+    | '/gov-settings'
+    | '/government'
     | '/market'
     | '/reports'
     | '/risk'
@@ -141,6 +177,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   ForecastRoute: typeof ForecastRoute
+  GovAuthRoute: typeof GovAuthRoute
+  GovSettingsRoute: typeof GovSettingsRoute
+  GovernmentRoute: typeof GovernmentRoute
   MarketRoute: typeof MarketRoute
   ReportsRoute: typeof ReportsRoute
   RiskRoute: typeof RiskRoute
@@ -175,6 +214,27 @@ declare module '@tanstack/react-router' {
       path: '/market'
       fullPath: '/market'
       preLoaderRoute: typeof MarketRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/government': {
+      id: '/government'
+      path: '/government'
+      fullPath: '/government'
+      preLoaderRoute: typeof GovernmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gov-settings': {
+      id: '/gov-settings'
+      path: '/gov-settings'
+      fullPath: '/gov-settings'
+      preLoaderRoute: typeof GovSettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gov-auth': {
+      id: '/gov-auth'
+      path: '/gov-auth'
+      fullPath: '/gov-auth'
+      preLoaderRoute: typeof GovAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forecast': {
@@ -221,6 +281,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   ForecastRoute: ForecastRoute,
+  GovAuthRoute: GovAuthRoute,
+  GovSettingsRoute: GovSettingsRoute,
+  GovernmentRoute: GovernmentRoute,
   MarketRoute: MarketRoute,
   ReportsRoute: ReportsRoute,
   RiskRoute: RiskRoute,

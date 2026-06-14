@@ -8,6 +8,7 @@ import {
   Sparkles,
   FileBarChart,
   Settings,
+  LogOut,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -21,6 +22,8 @@ import {
 } from "@/components/ui/sidebar";
 import { useI18n } from "@/lib/i18n";
 import { BrandLogo } from "@/components/brand-logo";
+import { usePortal } from "@/lib/portal";
+import { signOut } from "@/lib/auth";
 
 type NavItem = {
   title: string;
@@ -33,15 +36,20 @@ export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isActive = (p: string) => pathname === p || pathname.startsWith(`${p}/`);
   const { t } = useI18n();
+  const { isGovPortal, dashboardPath, settingsPath } = usePortal();
 
   const navItems: NavItem[] = [
-    { title: t("nav_dashboard"), url: "/dashboard", icon: LayoutDashboard },
+    {
+      title: isGovPortal ? "Command Center" : t("nav_dashboard"),
+      url: dashboardPath,
+      icon: LayoutDashboard,
+    },
     { title: t("nav_market"), url: "/market", icon: LineChart },
     { title: t("nav_forecast"), url: "/forecast", icon: TrendingUp },
     { title: t("nav_risk"), url: "/risk", icon: ShieldAlert },
     { title: t("nav_advisor"), url: "/advisor", icon: Sparkles, ai: true },
     { title: t("nav_reports"), url: "/reports", icon: FileBarChart },
-    { title: t("nav_settings"), url: "/settings", icon: Settings },
+    { title: t("nav_settings"), url: settingsPath, icon: Settings },
   ];
 
   return (
@@ -55,7 +63,7 @@ export function AppSidebar() {
             </div>
             <div className="flex items-center gap-1.5 truncate text-[9px] font-bold uppercase tracking-[0.12em] text-primary">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
-              Command Center
+              {isGovPortal ? "Government Portal" : "Farmer Portal"}
             </div>
           </div>
         </div>
@@ -69,7 +77,7 @@ export function AppSidebar() {
 
             return (
               <SidebarMenuItem
-                key={item.title}
+                key={item.url}
                 className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center"
               >
                 <SidebarMenuButton
@@ -121,15 +129,38 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-sidebar-border px-0 py-0">
-        <div className="flex items-center gap-2.5 px-3 py-3 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg gradient-ai text-[10px] font-bold text-white shadow-glow-green">
-            RK
+        <div className="px-3 py-3 group-data-[collapsible=icon]:px-1 group-data-[collapsible=icon]:py-2">
+          <div className="flex items-center gap-2.5 group-data-[collapsible=icon]:justify-center">
+            <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg gradient-ai text-[10px] font-bold text-white shadow-glow-green">
+              {isGovPortal ? "SR" : "RK"}
+            </div>
+            <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
+              <div className="truncate text-[12px] font-semibold text-foreground">
+                {isGovPortal ? "Dr. S. K. Raman" : "Rajesh Kumar"}
+              </div>
+              <div className="truncate text-[10px] font-medium text-muted-foreground">
+                {isGovPortal ? "State Dept · Active" : "Enterprise · Active"}
+              </div>
+            </div>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary group-data-[collapsible=icon]:hidden" />
           </div>
-          <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-            <div className="truncate text-[12px] font-semibold text-foreground">Rajesh Kumar</div>
-            <div className="truncate text-[10px] font-medium text-muted-foreground">Enterprise · Active</div>
-          </div>
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary group-data-[collapsible=icon]:hidden" />
+
+          <SidebarMenu className="mt-2 gap-0 group-data-[collapsible=icon]:items-center">
+            <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
+              <SidebarMenuButton
+                tooltip="Sign out"
+                onClick={() => signOut(isGovPortal ? "gov" : "farmer")}
+                className={cn(
+                  "h-8 rounded-lg text-[12px] font-semibold text-muted-foreground",
+                  "hover:bg-destructive/10 hover:text-destructive",
+                  "group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:justify-center",
+                )}
+              >
+                <LogOut className="h-3.5 w-3.5 shrink-0" />
+                <span className="group-data-[collapsible=icon]:hidden">Sign out</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </div>
       </SidebarFooter>
     </Sidebar>

@@ -1,10 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles, BarChart3, ShieldCheck, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BrandLogo } from "@/components/brand-logo";
+import { FarmerPortalLink } from "@/components/farmer-portal-link";
+import { enterFarmerPortal, setPortalRole } from "@/lib/auth";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Sign in · SmartAg Ops" }] }),
@@ -12,6 +15,10 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  useEffect(() => {
+    enterFarmerPortal();
+  }, []);
+
   return (
     <div className="grid min-h-screen bg-background lg:grid-cols-[1fr_1.1fr]">
 
@@ -35,13 +42,22 @@ function AuthPage() {
             transition={{ duration: 0.3 }}
           >
             <h1 className="font-display text-[28px] font-bold tracking-tight">Sign in</h1>
-            <p className="mt-1.5 text-[13px] text-muted-foreground">
+            <p className="mt-1.5 text-[13px] text-muted-foreground mb-6">
               Access your operations console and AI intelligence layer.
             </p>
 
+            <div className="flex bg-muted/50 p-1 rounded-lg w-fit mb-6">
+              <div className="px-4 py-1.5 rounded-md bg-background shadow-sm text-[12px] font-semibold text-foreground">Farmer & Trader</div>
+              <Link to="/gov-auth" className="px-4 py-1.5 rounded-md text-muted-foreground text-[12px] font-medium hover:text-foreground transition-colors">Gov & FPO</Link>
+            </div>
+
             <form
               className="mt-8 space-y-3.5"
-              onSubmit={(e) => { e.preventDefault(); window.location.href = "/dashboard"; }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                setPortalRole("farmer");
+                window.location.href = "/dashboard";
+              }}
             >
               <div className="space-y-1.5">
                 <Label className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">Work email</Label>
@@ -97,9 +113,9 @@ function AuthPage() {
                 Back to home
               </Link>
               {" · "}
-              <Link to="/dashboard" className="font-semibold text-primary hover:underline">
+              <FarmerPortalLink to="/dashboard" className="font-semibold text-primary hover:underline">
                 View dashboard
-              </Link>
+              </FarmerPortalLink>
             </p>
           </motion.div>
         </div>

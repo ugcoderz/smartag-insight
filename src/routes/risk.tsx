@@ -6,6 +6,8 @@ import { AppShell } from "@/components/shell";
 import { SectionCard, RiskBadge, InsightRow } from "@/components/primitives";
 import { CropMarketBar, type CropMarketSelection } from "@/components/crop-market-bar";
 import { useRisk } from "@/lib/api/hooks";
+import { usePageShell } from "@/lib/use-page-shell";
+import { GovContextStrip } from "@/components/gov/gov-context-strip";
 
 export const Route = createFileRoute("/risk")({
   head: () => ({ meta: [{ title: "Risk Center · SmartAg" }] }),
@@ -20,6 +22,10 @@ const ICONS = {
 };
 
 function RiskPage() {
+  const shell = usePageShell({
+    title: "Risk Center",
+    subtitle: "Live volatility, weather, and logistics risk from APMC data",
+  });
   const [selection, setSelection] = useState<CropMarketSelection | null>(null);
   const { data, isLoading, isFetching, error } = useRisk(
     selection?.commodity ?? "",
@@ -29,7 +35,8 @@ function RiskPage() {
 
   if (!selection) {
     return (
-      <AppShell title="Risk Center" subtitle="Live volatility, weather, and logistics risk from APMC data">
+      <AppShell title={shell.title} subtitle={shell.subtitle}>
+        {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
         <CropMarketBar value={selection} onChange={setSelection} />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -42,7 +49,8 @@ function RiskPage() {
 
   if (isLoading && !data) {
     return (
-      <AppShell title="Risk Center" subtitle="Computing risk indices…">
+      <AppShell title={shell.title} subtitle="Computing risk indices…">
+        {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
         <CropMarketBar value={selection} onChange={setSelection} />
         <div className="rounded-lg border border-border bg-muted/30 px-4 py-3 text-[13px] text-muted-foreground">
           Analysing {selection.commodity} at {selection.market}, {selection.state}. This may take 15–30 seconds.
@@ -58,7 +66,8 @@ function RiskPage() {
 
   if (error || !data) {
     return (
-      <AppShell title="Risk Center" subtitle="Could not load risk profile">
+      <AppShell title={shell.title} subtitle="Could not load risk profile">
+        {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
         <CropMarketBar value={selection} onChange={setSelection} />
         <div className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
@@ -72,9 +81,14 @@ function RiskPage() {
 
   return (
     <AppShell
-      title="Risk Center"
-      subtitle={`${data.commodity} · ${data.market}, ${data.state} · live APMC + weather indices`}
+      title={shell.title}
+      subtitle={
+        shell.isGovPortal
+          ? `${data.commodity} · ${data.market}, ${data.state} · early warning indices`
+          : `${data.commodity} · ${data.market}, ${data.state} · live APMC + weather indices`
+      }
     >
+      {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
       <CropMarketBar value={selection} onChange={setSelection} />
 
       {isFetching && (

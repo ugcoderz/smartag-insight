@@ -5,7 +5,6 @@ import {
   BarChart3,
   Building2,
   CheckCircle2,
-  ChevronRight,
   CloudRain,
   Database,
   FileBarChart,
@@ -22,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { BrandLogo } from "@/components/brand-logo";
+import { FarmerPortalLink } from "@/components/farmer-portal-link";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -184,12 +184,12 @@ function LandingPage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" className="h-11 gap-2 px-6 gradient-ai text-white shadow-glow-green" asChild>
                 <Link to="/auth">
-                  Sign in to platform <ArrowRight className="h-4 w-4" />
+                  Farmer Login <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="h-11 gap-2 px-6" asChild>
-                <Link to="/dashboard">
-                  View live dashboard <ChevronRight className="h-4 w-4" />
+              <Button size="lg" className="h-11 gap-2 px-6 bg-[oklch(0.44_0.18_250)] hover:bg-[oklch(0.40_0.18_250)] text-white" asChild>
+                <Link to="/gov-auth">
+                  Gov & FPO Login <ShieldCheck className="h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -340,9 +340,9 @@ function LandingPage() {
                 and row counts.
               </p>
               <Button className="mt-6 gap-2" variant="outline" asChild>
-                <Link to="/dashboard">
+                <FarmerPortalLink to="/dashboard">
                   Inspect live datasets <LineChart className="h-4 w-4" />
-                </Link>
+                </FarmerPortalLink>
               </Button>
             </motion.div>
 
@@ -420,7 +420,7 @@ function LandingPage() {
                 className="h-11 border-white/35 bg-white/10 px-7 text-white hover:bg-white/18 hover:text-white"
                 asChild
               >
-                <Link to="/dashboard">Browse dashboard</Link>
+                <FarmerPortalLink to="/dashboard">Browse dashboard</FarmerPortalLink>
               </Button>
             </div>
           </div>
@@ -443,7 +443,7 @@ function LandingPage() {
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Product</div>
               <ul className="mt-3 space-y-2 text-[13px]">
-                <li><Link to="/dashboard" className="text-muted-foreground hover:text-foreground">Dashboard</Link></li>
+                <li><FarmerPortalLink to="/dashboard" className="text-muted-foreground hover:text-foreground">Dashboard</FarmerPortalLink></li>
                 <li><Link to="/market" className="text-muted-foreground hover:text-foreground">Market Intel</Link></li>
                 <li><Link to="/forecast" className="text-muted-foreground hover:text-foreground">Price Forecast</Link></li>
                 <li><Link to="/advisor" className="text-muted-foreground hover:text-foreground">AI Advisor</Link></li>

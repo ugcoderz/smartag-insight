@@ -24,6 +24,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
+import { enterFarmerPortal } from "@/lib/auth";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard · SmartAg Ops" }] }),
@@ -238,6 +239,10 @@ function CropPicker({ value, onChange }: { value: string; onChange: (c: string) 
 
 // ── Main Dashboard ───────────────────────────────────────────────────────
 function Dashboard() {
+  useEffect(() => {
+    enterFarmerPortal();
+  }, []);
+
   const [selectedCrop, setSelectedCrop] = useState("Wheat");
   const cropCatalogue = CROP_CATALOGUE[selectedCrop];
   const defaultState = cropCatalogue ? cropCatalogue.kpis.location.replace(" Region", "") : "Delhi";

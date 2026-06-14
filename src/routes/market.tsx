@@ -9,6 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useCommodities, useMarkets } from "@/lib/api/hooks";
+import { usePageShell } from "@/lib/use-page-shell";
+import { GovContextStrip } from "@/components/gov/gov-context-strip";
 
 /** Map canvas height; table body = map + legend row */
 const MAP_H = 420;
@@ -23,6 +25,10 @@ export const Route = createFileRoute("/market")({
 type SortKey = "price" | "forecast" | "distance";
 
 function MarketPage() {
+  const shell = usePageShell({
+    title: "Market Intelligence",
+    subtitle: "Compare mandis across price signals, demand indices, and transport risk.",
+  });
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortKey>("price");
   const [stateFilter, setStateFilter] = useState("all");
@@ -71,10 +77,8 @@ function MarketPage() {
   };
 
   return (
-    <AppShell
-      title="Market Intelligence"
-      subtitle="Compare mandis across price signals, demand indices, and transport risk."
-    >
+    <AppShell title={shell.title} subtitle={shell.subtitle}>
+      {shell.isGovPortal && <GovContextStrip badge={shell.govBadge} />}
       {/* ── Compact crop switcher + stats ──────────────────────── */}
       <div className="mb-4 rounded-lg border border-border bg-card px-4 py-3 shadow-card">
         <div className="flex flex-wrap items-center gap-3">
